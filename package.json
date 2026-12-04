@@ -1,0 +1,15 @@
+{
+  "name": "kevin-lin-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kevin Lin's engineering portfolio: real work, useful experiments, occasional debugging humor.",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "node scripts/serve.mjs dist",
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "verify": "npm run test && npm run build && node scripts/check-site.mjs",
+    "preview": "node scripts/serve.mjs dist"
+  }
+}
