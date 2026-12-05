@@ -1,7 +1,10 @@
 import { assessDocument, processEvents, assessCanary } from './logic.mjs';
-import { motionEnabled, animateIn } from './motion.mjs';
+import { animateIn } from './motion.mjs';
+import { initializeRouter } from './router.mjs';
+import { initializePortrait } from './portrait.mjs';
 
 const root = document.documentElement;
+initializeRouter();
 const themeButton = document.querySelector('.theme-toggle');
 try {
   if (localStorage.getItem('kevin-portfolio-theme') === 'light') root.dataset.theme = 'light';
@@ -50,6 +53,7 @@ window.addEventListener('scroll', () => {
   if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(updateProgress); }
 }, { passive: true });
 window.addEventListener('resize', updateProgress);
+window.addEventListener('portfolio:navigate', () => { closeMenu(); updateProgress(); });
 updateProgress();
 
 document.querySelectorAll('[role="tablist"]').forEach(tablist => {
@@ -85,7 +89,7 @@ document.querySelectorAll('[role="tablist"]').forEach(tablist => {
 });
 
 const filterButtons = [...document.querySelectorAll('[data-project-filter]')];
-const projectCards = [...document.querySelectorAll('[data-category]')];
+const projectCards = [...document.querySelectorAll('.work-gallery [data-category]')];
 filterButtons.forEach(button => button.addEventListener('click', () => {
   const selection = button.dataset.projectFilter;
   document.querySelector('.work-gallery .project-grid')?.classList.toggle('is-filtered', selection !== 'all');
@@ -125,6 +129,8 @@ if (confidence && completeness && documentResult) {
   completeness.addEventListener('input', update);
   update();
 }
+
+initializePortrait();
 
 const processButton = document.querySelector('#process-events');
 if (processButton) {
@@ -183,152 +189,3 @@ if (traffic && errors && canaryResult) {
   errors.addEventListener('input', update);
   update();
 }
-
-let toastTimer;
-function notify(message) {
-  const toast = document.querySelector('.toast');
-  toast.textContent = message;
-  toast.classList.add('visible');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('visible'), 3500);
-}
-document.querySelector('#copy-email')?.addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText('kevinlin96@outlook.com');
-    notify('Email copied. One less thing to type.');
-  } catch { notify('Select and copy the email address above.'); }
-});
-
-document.querySelector('#contact-form')?.addEventListener('submit', event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  if (!form.reportValidity()) return;
-  const values = new FormData(form);
-  const subject = `${values.get('topic')} — ${values.get('name')}`;
-  const body = `Hi Kevin,\n\n${values.get('message')}\n\nFrom: ${values.get('name')}\nReply to: ${values.get('email')}`;
-  window.location.href = `mailto:kevinlin96@outlook.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  document.querySelector('#contact-feedback').textContent = 'Your email app can review and send this draft. You can also use the email link directly.';
-});
-
-function initializeGlobe() {
-  const canvas = document.querySelector('#hero-globe');
-  if (!canvas) return;
-  const context = canvas.getContext('2d');
-  if (!context) return;
-  const nodes = [];
-  const count = 950;
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < count; i += 1) {
-    const y = 1 - i / (count - 1) * 2;
-    const radius = Math.sqrt(1 - y * y);
-    const angle = i * golden;
-    nodes.push({ x: Math.cos(angle) * radius, y, z: Math.sin(angle) * radius, size: i % 11 === 0 ? 1.65 : 0.85 });
-  }
-  let angle = 0.25;
-  let pointerX = 0;
-  let pointerY = 0;
-  let width = 600;
-  let height = 600;
-  let animation;
-  let previous = 0;
-  let visible = true;
-  let foreground = [225, 240, 208];
-  let accent = [197, 245, 130];
-  function colors() {
-    const light = root.dataset.theme === 'light';
-    foreground = light ? [43, 68, 34] : [225, 240, 208];
-    accent = light ? [65, 103, 30] : [197, 245, 130];
-  }
-  colors();
-  function resize() {
-    const rect = canvas.getBoundingClientRect();
-    width = rect.width; height = rect.height;
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.75);
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    if (!motionEnabled()) draw();
-  }
-  function project(point) {
-    const rotation = angle + pointerX * 0.12;
-    const x = point.x * Math.cos(rotation) + point.z * Math.sin(rotation);
-    const z = -point.x * Math.sin(rotation) + point.z * Math.cos(rotation);
-    const tilt = -0.28 + pointerY * 0.1;
-    const y = point.y * Math.cos(tilt) - z * Math.sin(tilt);
-    const depth = point.y * Math.sin(tilt) + z * Math.cos(tilt);
-    const scale = Math.min(width, height) * 0.345;
-    const perspective = 3.4 / (3.4 - depth * 0.25);
-    return { x: width * 0.52 + x * scale * perspective, y: height * 0.49 + y * scale * perspective, z: depth };
-  }
-  function line(points, alpha = 0.15, color = foreground) {
-    context.beginPath();
-    points.forEach((point, i) => { const p = project(point); if (i === 0) context.moveTo(p.x, p.y); else context.lineTo(p.x, p.y); });
-    context.strokeStyle = `rgba(${color.join(',')},${alpha})`;
-    context.lineWidth = 0.7;
-    context.stroke();
-  }
-  function draw() {
-    context.clearRect(0, 0, width, height);
-    for (let latitude = -2; latitude <= 2; latitude += 1) {
-      const y = latitude * 0.32;
-      const radius = Math.sqrt(1 - y * y);
-      const points = [];
-      for (let step = 0; step <= 120; step += 1) {
-        const phi = step / 120 * Math.PI * 2;
-        points.push({ x: Math.cos(phi) * radius, y, z: Math.sin(phi) * radius });
-      }
-      line(points, 0.12);
-    }
-    for (let longitude = 0; longitude < 12; longitude += 1) {
-      const phi = longitude / 12 * Math.PI * 2;
-      const points = [];
-      for (let step = 0; step <= 90; step += 1) {
-        const theta = step / 90 * Math.PI;
-        points.push({ x: Math.sin(theta) * Math.cos(phi), y: Math.cos(theta), z: Math.sin(theta) * Math.sin(phi) });
-      }
-      line(points, 0.08);
-    }
-    const projected = nodes.map(node => ({ ...project(node), size: node.size })).sort((a, b) => a.z - b.z);
-    projected.forEach(point => {
-      const alpha = 0.13 + (point.z + 1) / 2 * 0.72;
-      const color = point.size > 1 ? accent : foreground;
-      context.fillStyle = `rgba(${color.join(',')},${alpha})`;
-      context.beginPath();
-      context.arc(point.x, point.y, point.size * (0.65 + (point.z + 1) * 0.3), 0, Math.PI * 2);
-      context.fill();
-    });
-    const route = [];
-    for (let step = 0; step <= 120; step += 1) {
-      const phi = step / 120 * Math.PI * 2;
-      route.push({ x: Math.cos(phi) * 1.13, y: Math.sin(phi) * 0.45, z: Math.sin(phi) * 1.02 });
-    }
-    line(route, 0.45, accent);
-  }
-  function frame(time) {
-    animation = requestAnimationFrame(frame);
-    if (!visible || document.hidden || time - previous < 33) return;
-    previous = time;
-    angle += 0.0025;
-    draw();
-  }
-  const observer = new ResizeObserver(resize);
-  observer.observe(canvas);
-  const visibility = new IntersectionObserver(entries => { visible = entries[0].isIntersecting; });
-  visibility.observe(canvas);
-  canvas.addEventListener('pointermove', event => {
-    if (!motionEnabled()) return;
-    const rect = canvas.getBoundingClientRect();
-    pointerX = (event.clientX - rect.left) / rect.width - 0.5;
-    pointerY = (event.clientY - rect.top) / rect.height - 0.5;
-  });
-  canvas.addEventListener('pointerleave', () => { pointerX = 0; pointerY = 0; });
-  window.addEventListener('portfolio:theme', () => { colors(); draw(); });
-  window.addEventListener('portfolio:motion', () => {
-    cancelAnimationFrame(animation);
-    pointerX = 0; pointerY = 0;
-    if (!motionEnabled()) draw(); else animation = requestAnimationFrame(frame);
-  });
-  resize(); draw();
-  if (motionEnabled()) animation = requestAnimationFrame(frame);
-}
-initializeGlobe();

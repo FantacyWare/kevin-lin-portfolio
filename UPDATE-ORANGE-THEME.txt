@@ -1,0 +1,135 @@
+KEVIN LIN PORTFOLIO — FIRST THEME UPDATE
+
+What this update changes
+
+- Charcoal and orange visual direction inspired by the supplied Good Fella reference.
+- An orange dot portrait made from Kevin's supplied photo, with formation, wave,
+  and pointer displacement effects plus an immediate static fallback.
+- All portfolio views are included in the first document. Internal links switch views
+  immediately, retain their URLs, and support browser back/forward navigation.
+- Existing career history, case studies, metrics, and interactive labs remain.
+- Rutgers imagery now shows Hill Center on Busch Campus.
+- Public email, phone, mailing-address and personal-location copy are removed from
+  this edition. Contact links lead to the existing public LinkedIn and GitHub profiles.
+- Four different engineering-aside formats use resume-backed work. They are not
+  fabricated incident transcripts or attributed coworker quotations.
+
+The supplied portrait is now included. The original color photograph is not
+shipped in the application. Still pending: visual browser review and actual
+personal incident notes if the sidebars should tell specific true stories.
+
+The current live Netlify website is not changed by downloading these files.
+This update does not rewrite earlier Git commits or remove old deployments.
+
+APPLY THE PATCH TO YOUR EXISTING LOCAL PROJECT
+
+Use the existing kevin-lin-portfolio folder in VS Code. Keep its .git directory.
+Do not run git init again. Do not add origin again. Do not create another Netlify site.
+
+Choose the patch that matches your current project:
+
+- Still using the original portfolio: Kevin-Lin-Portfolio-Orange-Update.patch
+  contains the complete orange-theme update, including the supplied portrait.
+- Already applied the earlier orange update with the KL placeholder:
+  Kevin-Lin-Portfolio-Portrait-Only.patch adds just the portrait integration and
+  its documentation changes. Stay on your current feature branch, or create
+  feat/add-dot-portrait after synchronizing main if that earlier update was merged.
+
+Download the appropriate patch into your Windows Downloads folder. The commands
+below show the complete update; substitute the Portrait-Only filename when needed.
+If the download has a different name, substitute its actual path in the commands.
+
+1. Check that you have no uncommitted work:
+
+   git status
+
+   If changes are present, save that work deliberately before continuing.
+
+2. Get the current production branch and create a feature branch:
+
+   git switch main
+   git pull --ff-only
+   git switch -c feat/orange-portrait-theme
+
+   If this feature branch already exists and contains your earlier orange update,
+   stay on it and use the Portrait-Only patch instead of creating it again.
+
+3. Check whether the patch fits your current files:
+
+   git apply --check "$env:USERPROFILE\Downloads\Kevin-Lin-Portfolio-Orange-Update.patch"
+
+   This is PowerShell syntax, matching your VS Code terminal. If the check reports
+   a mismatch, stop and share the error. Do not force it or replace the repository.
+
+4. Apply it:
+
+   git apply "$env:USERPROFILE\Downloads\Kevin-Lin-Portfolio-Orange-Update.patch"
+
+5. Inspect and verify:
+
+   git status
+   git --no-pager diff --stat
+   npm.cmd run verify
+   npm.cmd run dev
+
+   Open http://localhost:3000. Check Home, Work, Experience, Lab, About, Connect,
+   project detail views, browser back/forward, mobile navigation, theme, and Motion.
+   The document should stay mounted when navigating between internal views.
+   Test the lab controls, filters, and skill tabs. Press Ctrl+C to stop the server.
+
+6. When the result is ready for review, commit and publish the feature branch:
+
+   git add .
+   git --no-pager diff --staged --stat
+   git commit -m "Restyle portfolio with orange dots and instant navigation"
+   git push -u origin feat/orange-portrait-theme
+
+   Staging and committing are local. Pushing uploads the proposed change to GitHub.
+
+7. On GitHub, open a pull request from feat/orange-portrait-theme into main.
+
+   Suggested title:
+   Restyle portfolio with an orange dot theme and instant navigation
+
+   Suggested description:
+   Internal navigation now switches preloaded views without full-page refreshes.
+   The portfolio uses a charcoal/orange theme, local dot artwork, updated Busch
+   Campus imagery, and revised experience asides. Public contact details and the
+   email form are removed. Career facts and the interactive labs are retained.
+   Validation: 14 tests plus generated-site, deep-link, privacy, module, JS syntax,
+   and CSS parsing checks. The supplied orange dot portrait is included.
+   Visual browser review remains pending.
+
+8. Wait for Portfolio CI and the Netlify Deploy Preview. Review the preview before
+   merging. Do not merge only because automated checks are green.
+
+9. After review and merge, Netlify verifies and deploys main automatically.
+   Check the production website, then synchronize your local main:
+
+   git switch main
+   git pull --ff-only
+
+GUI ALTERNATIVE
+
+The same Git steps can be performed with VS Code Source Control: pull main,
+create a branch, inspect changed files, stage with +, enter a commit message,
+and Publish Branch. Create/review/merge the pull request in GitHub's browser UI.
+Run npm.cmd run verify locally before committing in either workflow.
+
+FULL SOURCE ZIP
+
+Kevin-Lin-Portfolio-Orange-Source.zip contains the full updated source without
+.git, dist, dependencies, credentials, or the original resume PDF. It is useful
+as a separate review copy. For your existing GitHub repository, prefer the patch
+workflow so history, origin, and the Netlify connection stay intact.
+
+TECHNICAL NOTES
+
+The app uses the History API and hidden/inert route views, rather than fetching
+a new document for every click. Static entry documents preserve deep links.
+All view images load eagerly and are decoded ahead of navigation. Initial
+downloads and external destinations still require their normal network access.
+
+Motion can be paused and respects the operating system's reduced-motion setting.
+The portrait canvas stops drawing while offscreen or when the document is hidden.
+No private contact details are embedded in the generated application modules.

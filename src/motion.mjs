@@ -4,6 +4,8 @@ const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 const control = document.querySelector('.motion-toggle');
 const running = new Set();
+let navigationTime = -Infinity;
+const instantViewport = new WeakSet();
 let userPaused = false;
 try { userPaused = localStorage.getItem('kevin-portfolio-motion') === 'off'; } catch {}
 
@@ -76,7 +78,7 @@ function revealHeading(heading) {
       animateIn(ink, [
         { transform: 'translate3d(0,110%,0) rotate(3deg)', opacity: 0 },
         { transform: 'translate3d(0,0,0) rotate(0)', opacity: 1 },
-      ], { duration: 1000, delay: Math.min(index * 65, 520) });
+      ], { duration: 650, delay: Math.min(index * 30, 180) });
       index += 1;
     });
     node.replaceWith(fragment);
@@ -88,6 +90,16 @@ const entranceTargets = [...document.querySelectorAll(
   + '.heading-row > p, .case-summary, .case-metrics > div, .value-grid article, '
   + '.lab-panel, .opensource-grid article, .contact-details, .contact-form, .education-banner'
 )];
+window.addEventListener('portfolio:navigate', () => {
+  navigationTime = performance.now();
+  const active = document.querySelector('.app-view.is-active');
+  if (!active) return;
+  const photos = [...active.querySelectorAll('.photo-wrap, .experience-photo, .about-photo')];
+  [...entranceTargets.filter(element => active.contains(element)), ...photos].forEach(element => {
+    const box = element.getBoundingClientRect();
+    if (box.bottom > 0 && box.top < innerHeight) instantViewport.add(element);
+  });
+});
 if ('IntersectionObserver' in window) {
   const entrance = new IntersectionObserver(entries => {
     entries.forEach(entry => {
@@ -95,6 +107,9 @@ if ('IntersectionObserver' in window) {
       const element = entry.target;
       entrance.unobserve(element);
       element.classList.add('is-visible');
+      // A tab change shows its first viewport immediately. Scroll entrances
+      // further down still animate; motion never acts as a loading screen.
+      if (instantViewport.has(element) || performance.now() - navigationTime < 250) return;
       if (element.matches('h1, h2')) { revealHeading(element); return; }
       const stagger = element.matches('.hero-description') ? 180
         : element.matches('.hero-links') ? 290
@@ -120,6 +135,7 @@ if ('IntersectionObserver' in window) {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
       images.unobserve(entry.target);
+      if (instantViewport.has(entry.target) || performance.now() - navigationTime < 250) return;
       animateIn(entry.target, [
         { clipPath: 'inset(0 100% 0 0 round 8px)', transform: 'translateY(16px)' },
         { clipPath: 'inset(0 0% 0 0 round 8px)', transform: 'translateY(0)' },
@@ -163,6 +179,7 @@ document.querySelectorAll('.project-cover').forEach(cover => {
   cover.addEventListener('pointerleave', reset);
   cover.addEventListener('pointercancel', reset);
   window.addEventListener('portfolio:motion', reset);
+  window.addEventListener('portfolio:navigate', reset);
 });
 
 // A short, one-shot acknowledgement, also used for tabs and filters in app.mjs.
@@ -208,6 +225,7 @@ function queueDepth() {
 window.addEventListener('scroll', queueDepth, { passive: true });
 window.addEventListener('resize', queueDepth);
 window.addEventListener('portfolio:motion', queueDepth);
+window.addEventListener('portfolio:navigate', queueDepth);
 queueDepth();
 
 // Cross-document navigation is progressive: ordinary links still work everywhere.
