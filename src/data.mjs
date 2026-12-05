@@ -1,10 +1,11 @@
 export const profile = {
   name: 'Kevin Lin',
   role: 'Senior Software Engineer',
-  location: 'Dallas, Texas',
-  email: 'kevinlin96@outlook.com',
   linkedin: 'https://www.linkedin.com/in/hongjielin',
   github: 'https://github.com/FantacyWare',
+  // Orange halftone artwork made from Kevin's supplied portrait photograph.
+  portrait: '/assets/kevin-orange-dots.png',
+  portraitStyle: 'dots',
   summary: 'I’m a senior software engineer building applied AI, backend services, and cloud infrastructure for complex, real-world systems.',
 };
 
@@ -64,10 +65,10 @@ export const projects = [
 ];
 
 export const experience = [
-  { company: 'Amazon', role: 'Software Engineer II', dates: 'Feb 2024–present', location: 'Austin, Texas', image: 'amazon-spheres.jpg', caption: 'Amazon Spheres · Seattle campus, pictured for company context', accent: 'amazon', short: 'Applied AI, from architecture to production.', detail: 'Owned the design and delivery of an internal document assistant, including retrieval, model integration, quality evaluation, and production operations.', bullets: ['Python / FastAPI and PostgreSQL / pgvector retrieval', 'Streaming, provider fallbacks, and golden-question evaluations', 'Terraform / GitHub Actions delivery with end-to-end tracing'], project: 'grounded' },
-  { company: 'Workday', role: 'Software Engineer', dates: 'Aug 2023–Feb 2024', location: 'Dallas, Texas', image: 'workday-campus.jpg', caption: 'Workday headquarters · Pleasanton campus, pictured for company context', accent: 'workday', short: 'Faster integrations. Clearer operations.', detail: 'Built Java services and a React operations console to improve payroll and HR data integration, failure recovery, and reporting performance.', bullets: ['Kafka-based record-change processing and replay tooling', 'Schema contracts, PostgreSQL reporting optimization', 'Azure OpenAI classification with human review thresholds'], project: 'relay' },
-  { company: 'Amazon', role: 'Software Engineer II', dates: 'Aug 2022–Mar 2023', location: 'Austin, Texas', image: 'amazon-spheres.jpg', caption: 'Amazon Spheres · Seattle campus, pictured for company context', accent: 'amazon', short: 'Order processing built for unpredictable demand.', detail: 'Developed asynchronous backend services and improved API performance, duplicate-event handling, and release reliability across order-processing workflows.', bullets: ['SQS / Lambda workloads, DynamoDB and Redis', 'Idempotency, circuit breakers, and structured logging', 'AWS CDK / CodePipeline with canary release checks'], project: 'fulfill' },
-  { company: 'GuideStone', role: 'Associate → Developer → Senior Engineer', dates: 'May 2016–Aug 2022', location: 'Dallas, Texas', image: 'guidestone-dallas.jpg', caption: 'Pinnacle Tower, Dallas · GuideStone company imagery', accent: 'guidestone', short: 'Six years of building trust into software.', detail: 'Grew through three roles at GuideStone Financial Resources, working on retirement administration, reporting, and participant-facing account services.', bullets: ['Senior Software Engineer · Sep 2021–Aug 2022', 'Software Developer · Mar 2018–Sep 2021', 'Associate Software Developer · May 2016–Feb 2018'], project: 'ledger' },
+  { company: 'Amazon', role: 'Software Engineer II', dates: 'Feb 2024–present', image: 'amazon-spheres.jpg', caption: 'Amazon Spheres · Seattle campus, pictured for company context', accent: 'amazon', short: 'Applied AI, from architecture to production.', detail: 'Owned the design and delivery of an internal document assistant, including retrieval, model integration, quality evaluation, and production operations.', bullets: ['Python / FastAPI and PostgreSQL / pgvector retrieval', 'Streaming, provider fallbacks, and golden-question evaluations', 'Terraform / GitHub Actions delivery with end-to-end tracing'], project: 'grounded' },
+  { company: 'Workday', role: 'Software Engineer', dates: 'Aug 2023–Feb 2024', image: 'workday-campus.jpg', caption: 'Workday headquarters · Pleasanton campus, pictured for company context', accent: 'workday', short: 'Faster integrations. Clearer operations.', detail: 'Built Java services and a React operations console to improve payroll and HR data integration, failure recovery, and reporting performance.', bullets: ['Kafka-based record-change processing and replay tooling', 'Schema contracts, PostgreSQL reporting optimization', 'Azure OpenAI classification with human review thresholds'], project: 'relay' },
+  { company: 'Amazon', role: 'Software Engineer II', dates: 'Aug 2022–Mar 2023', image: 'amazon-spheres.jpg', caption: 'Amazon Spheres · Seattle campus, pictured for company context', accent: 'amazon', short: 'Order processing built for unpredictable demand.', detail: 'Developed asynchronous backend services and improved API performance, duplicate-event handling, and release reliability across order-processing workflows.', bullets: ['SQS / Lambda workloads, DynamoDB and Redis', 'Idempotency, circuit breakers, and structured logging', 'AWS CDK / CodePipeline with canary release checks'], project: 'fulfill' },
+  { company: 'GuideStone', role: 'Associate → Developer → Senior Engineer', dates: 'May 2016–Aug 2022', image: 'guidestone-dallas.jpg', caption: 'Pinnacle Tower, Dallas · GuideStone company imagery', accent: 'guidestone', short: 'Six years of building trust into software.', detail: 'Grew through three roles at GuideStone Financial Resources, working on retirement administration, reporting, and participant-facing account services.', bullets: ['Senior Software Engineer · Sep 2021–Aug 2022', 'Software Developer · Mar 2018–Sep 2021', 'Associate Software Developer · May 2016–Feb 2018'], project: 'ledger' },
 ];
 export const disciplines = [
   { id: 'ai', title: 'AI with receipts.', label: 'Applied AI', subtitle: 'Useful answers, grounded in evidence.', text: 'LLM-powered services grounded in enterprise knowledge: retrieval, metadata filtering, reranking, evaluation, streaming, and sensible fallbacks.', tools: ['Python', 'FastAPI', 'pgvector', 'LLM APIs', 'Azure OpenAI', 'Amazon Bedrock'], joke: '“The AI said so” is where the investigation starts.' },
@@ -85,7 +86,7 @@ export const openSource = [
 
 export const imageCredits = [
   ['Amazon Spheres, Seattle', 'About Amazon', 'https://www.aboutamazon.com/news/amazon-offices/amazon-headquarters-tour-seattle'],
-  ['Old Queens, Rutgers University–New Brunswick', 'Rutgers University Athletics', 'https://scarletknights.com/news/2021/7/1/general-scarlet-knights-186-big-ten-distinguished-scholars-shatters-school-record'],
+  ['Hill Center, Busch Campus, Rutgers University–New Brunswick', 'Rutgers Department of Mathematics', 'https://sites.math.rutgers.edu/grad/general/facilities.html'],
   ['Workday headquarters, Pleasanton', 'HR Today', 'https://www.hrtoday.ch/de/article/workday-verzeichnet-wachstum-durch-neue-partnerschaften-und-ki'],
   ['Pinnacle Tower / GuideStone, Dallas', 'LoopNet', 'https://www.loopnet.com/Listing/5005-Lyndon-B-Johnson-Fwy-Dallas-TX/4061693/'],
 ];
