@@ -1,54 +1,64 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createPortraitField, portraitPose, projectPortraitPoint, glyphPaths } from '../src/portrait-model.mjs';
-import { portraitPoints } from '../src/portrait-points.mjs';
+import { decodeSourcePng } from '../scripts/decode-portrait-png.mjs';
+import { createContourFragments, portraitPose, projectFragment, orbitalMotes, orbitalArcs, projectAtmosphere } from '../src/contour-scene.mjs';
+import { contourFragments, contourSize } from '../src/contour-fragments.mjs';
 import { profile } from '../src/data.mjs';
 
-test('the portrait stays sparse, with finite 3D geometry and visible negative space', () => {
-  assert.ok(portraitPoints.length > 1200 && portraitPoints.length < 3200);
-  const depths = portraitPoints.map(point => point[2]);
-  assert.ok(Math.max(...depths) - Math.min(...depths) > 0.14);
-  for (const [x, y, z, opacity, size, glyph] of portraitPoints) {
-    assert.ok([x, y, z, opacity, size, glyph].every(Number.isFinite));
-    assert.ok(Math.abs(x) < 0.41 && Math.abs(y) < 0.51);
-    assert.ok(opacity > 0 && opacity < 1 && size > 0 && size < 0.008);
-    assert.ok(Number.isInteger(glyph) && glyph >= 0 && glyph < glyphPaths.length);
+const source = decodeSourcePng(readFileSync(new URL('../src/assets/kevin-contour-portrait.png', import.meta.url)));
+
+test('the hero selects the supplied contour artwork with transparent negative space', () => {
+  assert.equal(profile.portrait, '/assets/kevin-contour-portrait.png');
+  assert.equal(profile.portraitStyle, 'contour');
+  assert.deepEqual(contourSize, [source.width, source.height]);
+  let transparent = 0;
+  for (let i = 3; i < source.rgba.length; i += 4) if (source.rgba[i] < 16) transparent += 1;
+  assert.ok(transparent / (source.width * source.height) > 0.85);
+});
+
+test('fragments retain every visible source pixel without duplicate source rectangles', () => {
+  const coverage = new Uint8Array(source.width * source.height);
+  for (const { source: [x, y, w, h] } of contourFragments) {
+    assert.ok(x >= 0 && y >= 0 && x + w <= source.width && y + h <= source.height);
+    for (let dy = 0; dy < h; dy += 1) for (let dx = 0; dx < w; dx += 1) {
+      const i = (y + dy) * source.width + x + dx;
+      assert.equal(coverage[i], 0); coverage[i] = 1;
+    }
   }
+  for (let i = 0; i < coverage.length; i += 1) if (source.rgba[i * 4 + 3] > 4) assert.equal(coverage[i], 1);
 });
 
-test('transparent source pixels never become floating background particles', () => {
-  assert.deepEqual(createPortraitField({ rgba: new Uint8Array(80 * 100 * 4), width: 80, height: 100 }, 40), []);
-  assert.throws(() => createPortraitField({ rgba: [], width: 80, height: 100 }), /Invalid portrait/);
+test('transparent pixels do not generate portrait fragments', () => {
+  assert.deepEqual(createContourFragments({ rgba: new Uint8Array(40 * 50 * 4), width: 40, height: 50 }), []);
+  assert.throws(() => createContourFragments({ rgba: [], width: 40, height: 50 }), /Invalid contour/);
 });
 
-test('sampling is deterministic and gives contours more detail than flat planes', () => {
-  const width = 160, height = 200, rgba = new Uint8Array(width * height * 4);
-  for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) {
-    const i = (y * width + x) * 4, value = x > 75 && x < 100 ? 245 : 45;
-    rgba.set([value, value * 0.3, 0, 255], i);
-  }
-  const pixels = { rgba, width, height };
-  const first = createPortraitField(pixels, 40);
-  assert.deepEqual(first, createPortraitField(pixels, 40));
-  const edges = first.filter(p => Math.abs(p[0]) < 0.13).length / 0.26;
-  const planes = first.filter(p => Math.abs(p[0]) > 0.2).length / 0.4;
-  assert.ok(edges > planes * 1.5);
+test('fragment preparation is deterministic and retains short edge tiles', () => {
+  const width = 13, height = 17, rgba = new Uint8Array(width * height * 4);
+  rgba[((height - 1) * width + width - 1) * 4 + 3] = 255;
+  const input = { rgba, width, height };
+  const first = createContourFragments(input, 10);
+  assert.deepEqual(first, createContourFragments(input, 10));
+  assert.deepEqual(first[0].source, [10, 10, 3, 7]);
 });
 
-test('perspective and pointer rotation move different depth layers differently', () => {
-  const front = [0, 0, 0.16, 0.8, 0.005, 0], back = [0, 0, 0, 0.8, 0.005, 0];
-  const rest = portraitPose(), turned = portraitPose(0, { x: 1, y: 0 });
-  assert.ok(projectPortraitPoint(front, rest, 640, 800).size > projectPortraitPoint(back, rest, 640, 800).size);
-  const travel = point => projectPortraitPoint(point, turned, 640, 800).x - projectPortraitPoint(point, rest, 640, 800).x;
+test('portrait depth is finite and supports foreground/background parallax', () => {
+  assert.ok(contourFragments.length > 1500 && contourFragments.length < 6500);
+  assert.ok(Math.max(...contourFragments.map(f => f.point[2])) > 0.14);
+  const fragment = depth => ({ point: [0, 0, depth, 1, 0.01, 0], source: [0, 0, 10, 10] });
+  const front = fragment(0.16), back = fragment(0);
+  const position = (f, pointer) => projectFragment(f, portraitPose(0, pointer), 640, 800);
+  const travel = f => position(f, { x: 1, y: 0 }).x - position(f, { x: 0, y: 0 }).x;
   assert.ok(travel(front) > travel(back) + 2);
+  assert.ok(position(front, { x: 0, y: 0 }).height > position(back, { x: 0, y: 0 }).height);
 });
 
-test('breathing moves nearby particles together without breaking the silhouette', () => {
-  const a = [-0.15, 0.25, 0.03, 0.8, 0.005, 0], b = [-0.149, 0.251, 0.031, 0.8, 0.005, 0];
-  const movement = point => {
-    const start = projectPortraitPoint(point, portraitPose(), 640, 800);
-    const end = projectPortraitPoint(point, portraitPose(1.6), 640, 800);
+test('nearby source fragments breathe together with small displacements', () => {
+  const a = { point: [-0.15, 0.25, 0.03, 1, 0.007, 0], source: [0, 0, 10, 10] };
+  const b = { point: [-0.149, 0.251, 0.031, 1, 0.007, 0], source: [10, 0, 10, 10] };
+  const movement = f => {
+    const start = projectFragment(f, portraitPose(), 640, 800), end = projectFragment(f, portraitPose(1.6), 640, 800);
     return [end.x - start.x, end.y - start.y];
   };
   const av = movement(a), bv = movement(b);
@@ -56,28 +66,41 @@ test('breathing moves nearby particles together without breaking the silhouette'
   assert.ok(Math.hypot(av[0] - bv[0], av[1] - bv[1]) < 0.1);
 });
 
-test('pointer influence is bounded even for out-of-range input', () => {
-  assert.deepEqual(portraitPose(3, { x: 500, y: -500 }), portraitPose(3, { x: 1, y: -1 }));
+test('pointer influence stays bounded', () => {
+  assert.deepEqual(portraitPose(3, { x: 999, y: -999 }), portraitPose(3, { x: 1, y: -1 }));
 });
 
-test('animation preserves geometry and stays in frame on desktop and mobile', () => {
-  const before = JSON.stringify(portraitPoints);
-  for (const [width, height] of [[680, 820], [390, 570]]) {
-    for (const seconds of [0, 1.6, 3.2, 6.4, 13]) {
-      for (const point of portraitPoints) {
-        const p = projectPortraitPoint(point, portraitPose(seconds, { x: 1, y: -1 }), width, height);
-        assert.ok(Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.size));
-        assert.ok(p.x >= 0 && p.x <= width && p.y >= 0 && p.y <= height);
-      }
+test('desktop and mobile projections preserve source data and keep the portrait framed', () => {
+  const before = JSON.stringify(contourFragments);
+  for (const [width, height] of [[680, 820], [390, 570]]) for (const time of [0, 1.6, 3.2, 6.4, 13]) {
+    for (const fragment of contourFragments) {
+      const p = projectFragment(fragment, portraitPose(time, { x: 1, y: -1 }), width, height);
+      assert.ok(Object.values(p).every(Number.isFinite));
+      assert.ok(p.width > 0 && p.height > 0);
+      assert.ok(p.x >= -8 && p.y >= -8 && p.x + p.width <= width + 8 && p.y + p.height <= height + 8);
     }
   }
-  assert.equal(JSON.stringify(portraitPoints), before);
+  assert.equal(JSON.stringify(contourFragments), before);
 });
 
-test('the instant fallback is sparse vector artwork with no raster photograph', () => {
-  assert.equal(profile.portrait, '/assets/kevin-particle-portrait.svg');
-  const svg = readFileSync(new URL('../src/assets/kevin-particle-portrait.svg', import.meta.url), 'utf8');
-  assert.ok(!/<image\b|data:image|\.png|\.jpe?g/i.test(svg));
-  assert.ok(svg.includes('stroke="#ff542b"'));
-  assert.equal((svg.match(/<use /g) || []).length, portraitPoints.length);
+test('orbital sparks remain outside the central face and move smoothly', () => {
+  const a = orbitalMotes(0), b = orbitalMotes(0.1);
+  assert.equal(a.length, 42);
+  a.forEach((point, i) => {
+    assert.ok((point[0] / 0.29) ** 2 + (point[1] / 0.35) ** 2 > 1);
+    assert.ok(point[3] > 0 && point[3] < 0.6);
+    assert.ok(Math.hypot(point[0] - b[i][0], point[1] - b[i][1]) < 0.006);
+    const p = projectAtmosphere(point, portraitPose(), 680, 820);
+    assert.ok(Number.isFinite(p.x) && Number.isFinite(p.y));
+  });
+});
+
+test('orbital arcs are continuous and deterministic', () => {
+  const arcs = orbitalArcs(2);
+  assert.deepEqual(arcs, orbitalArcs(2));
+  assert.equal(arcs.length, 2);
+  for (const arc of arcs) for (let i = 1; i < arc.length; i += 1) {
+    assert.ok(arc[i].every(Number.isFinite));
+    assert.ok(Math.hypot(arc[i][0] - arc[i - 1][0], arc[i][1] - arc[i - 1][1]) < 0.04);
+  }
 });

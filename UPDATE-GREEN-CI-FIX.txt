@@ -1,0 +1,71 @@
+KEVIN LIN PORTFOLIO — COMPLETE GREEN THEME AND CI REPAIR
+
+Diagnosis
+
+The pushed commit 48c976f4318d2ea04606b6ee491760d9578e16ab fails with:
+  Font missing: kevin-contour-portrait.png
+
+The checker used the word Font for every stylesheet asset, including images.
+The actual issue is missing contour-portrait dependencies. The green update
+references a PNG and contour-fragments.mjs that are absent from this GitHub
+snapshot, which still selects the previous SVG portrait in src/data.mjs.
+
+The previous small green ZIP assumed the contour update was already installed.
+This complete bundle includes all required source files, the image, fragment
+data, helper scripts, updated portrait configuration, and matching tests.
+The checker now reports Missing stylesheet asset for this class of failure.
+
+Apply to your ORIGINAL repository and CURRENT OPEN PR
+
+1. Open your original kevin-lin-portfolio folder in VS Code. Check:
+
+   git branch --show-current
+
+   The failing PR uses green-theme_updated_12.05. Continue on that branch.
+   Keep the existing PR open; a follow-up commit updates it automatically.
+
+2. Extract Kevin-Lin-Green-Complete-CI-Fix.zip. Open its inner green-complete-fix
+   folder, then copy these items into the original repository and replace
+   matching files:
+
+   src                          COMPLETE folder, including all portrait assets
+   scripts                      COMPLETE folder
+   test                         COMPLETE folder
+   README.md
+   UPDATE-GREEN-CI-FIX.txt
+
+   Keep .git, .github, credits, package.json, package-lock.json, netlify.toml,
+   and .nvmrc. The existing GitHub/Netlify connection and CI workflow stay in use.
+   The ZIP includes complete replacement folders, not a partial patch.
+
+3. Run local verification and review:
+
+   npm.cmd ci
+   npm.cmd run verify
+   npm.cmd run dev
+
+   All 26 tests, the build, and generated-site checks should succeed.
+   Open http://localhost:3000 and inspect the green theme and contour portrait.
+   Press Ctrl+C to stop the server.
+
+4. Stage ALL the repair files, including new images and modules:
+
+   git add src scripts test README.md UPDATE-GREEN-CI-FIX.txt
+   git --no-pager diff --staged --stat
+   Confirm the staged list includes src/assets/kevin-contour-portrait.png
+   and src/contour-fragments.mjs before creating the commit.
+
+   git commit -m "Include complete contour assets and fix green theme build"
+   git push
+
+5. Return to the SAME PR. GitHub Actions and Netlify retry automatically for
+   the new commit. Wait for Linux verification, Windows verification,
+   test-and-build, and the Netlify preview to pass. Review the preview, then
+   merge. Confirm the production deployment and synchronize local main.
+
+Verification of this bundle
+
+The failure was reproduced from the exact public GitHub commit, not only the
+development checkout. This bundle is checked by replacing its folders in that
+snapshot and running npm run verify. It uses Node's standard library and adds
+no project dependency. The live site is not changed by downloading these files.

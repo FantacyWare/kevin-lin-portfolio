@@ -36,7 +36,7 @@ for (const file of htmlFiles) {
 }
 assert.equal(htmlFiles.length, 12, 'Expected 11 pages and one 404 page');
 const css = readFileSync(join(output, 'assets/styles.css'), 'utf8');
-for (const [, href] of css.matchAll(/url\(['"]?\.\/([^)'"\s]+)['"]?\)/g)) assert.ok(existsSync(join(output, 'assets', href)), `Font missing: ${href}`);
+for (const [, href] of css.matchAll(/url\(['"]?\.\/([^)'"\s]+)['"]?\)/g)) assert.ok(existsSync(join(output, 'assets', href)), `Missing stylesheet asset: ${href}`);
 for (const file of files.filter(file => extname(file) === '.mjs')) {
   const script = readFileSync(file, 'utf8');
   assert.ok(!/(?:mailto:|tel:|[\w.+-]+@[\w.-]+\.[a-z]{2,})/i.test(script), `Private contact information must not appear in published modules: ${file}`);
