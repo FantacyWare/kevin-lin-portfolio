@@ -1,5 +1,9 @@
 KEVIN LIN PORTFOLIO — FIRST THEME UPDATE
 
+HISTORICAL FIRST EDITION: for the latest sparse breathing portrait, follow
+UPDATE-PARTICLE-PORTRAIT.txt. The instructions below describe the earlier
+orange theme and its original patch downloads.
+
 What this update changes
 
 - Charcoal and orange visual direction inspired by the supplied Good Fella reference.
@@ -31,13 +35,20 @@ Choose the patch that matches your current project:
 - Still using the original portfolio: Kevin-Lin-Portfolio-Orange-Update.patch
   contains the complete orange-theme update, including the supplied portrait.
 - Already applied the earlier orange update with the KL placeholder:
-  Kevin-Lin-Portfolio-Portrait-Only.patch adds just the portrait integration and
-  its documentation changes. Stay on your current feature branch, or create
+  Kevin-Lin-Portfolio-Portrait-Only.patch adds the portrait integration,
+  Windows checker fix, cross-platform CI, and documentation updates.
+  Stay on your current feature branch, or create
   feat/add-dot-portrait after synchronizing main if that earlier update was merged.
 
 Download the appropriate patch into your Windows Downloads folder. The commands
 below show the complete update; substitute the Portrait-Only filename when needed.
 If the download has a different name, substitute its actual path in the commands.
+
+If your earlier download fails with "Deep link has the wrong initial view"
+on Windows, that was a checker path-separator bug. It is fixed in the latest
+ZIP and patches. Kevin-Lin-Portfolio-Windows-Fix.patch contains just this fix,
+its regression tests, and the Windows/Linux CI matrix for an existing orange
+edition. The complete update patch already includes the fix.
 
 1. Check that you have no uncommitted work:
 
@@ -96,14 +107,25 @@ If the download has a different name, substitute its actual path in the commands
    The portfolio uses a charcoal/orange theme, local dot artwork, updated Busch
    Campus imagery, and revised experience asides. Public contact details and the
    email form are removed. Career facts and the interactive labs are retained.
-   Validation: 14 tests plus generated-site, deep-link, privacy, module, JS syntax,
+   Validation: 16 tests plus generated-site, deep-link, privacy, module, JS syntax,
    and CSS parsing checks. The supplied orange dot portrait is included.
    Visual browser review remains pending.
 
-8. Wait for Portfolio CI and the Netlify Deploy Preview. Review the preview before
-   merging. Do not merge only because automated checks are green.
+8. Wait for Portfolio CI and the Netlify Deploy Preview. Portfolio CI now runs:
+
+   - Verify (ubuntu-latest): Node 24, npm ci, npm run verify
+   - Verify (windows-latest): the same commands on native Windows
+   - test-and-build: a stable gate that succeeds only if both platforms passed
+
+   Require test-and-build in GitHub's branch protection for main. Require pull
+   requests; keep approvals optional while working alone. Review the actual
+   Netlify preview before merging. GitHub checks do not replace visual review.
 
 9. After review and merge, Netlify verifies and deploys main automatically.
+   GitHub Actions and Netlify are independent: the PR gate controls merging,
+   and Netlify runs npm run verify again before publishing. Keep main as the
+   production branch and dist as the publish directory. No Netlify token is
+   needed in GitHub Actions for this Git-connected deployment setup.
    Check the production website, then synchronize your local main:
 
    git switch main
@@ -133,3 +155,19 @@ downloads and external destinations still require their normal network access.
 Motion can be paused and respects the operating system's reduced-motion setting.
 The portrait canvas stops drawing while offscreen or when the document is hidden.
 No private contact details are embedded in the generated application modules.
+
+FOLDER CHECK BEFORE DEPLOYING
+
+The earlier GitHub repository was in Desktop\kevin-lin-portfolio. A newly
+extracted Downloads\kevin-lin-portfolio is a separate folder and normally has
+no Git history. Changes in one do not update the other. Before committing,
+run git status and git remote -v in the folder you intend to deploy from. The
+remote should identify FantacyWare/kevin-lin-portfolio. Keep that existing
+repository; use a feature branch and apply the update there.
+
+If local verification fails, fix it before committing. If GitHub verification
+fails, inspect the failing job, correct the feature branch, commit, and push
+again; the same pull request updates. If Netlify fails, inspect Activity >
+Deploys and its build log, fix the source, and repeat the pull-request path.
+After a successful production deploy, inspect the real public URL in a fresh
+browser window and pull the merged main back to your computer.
