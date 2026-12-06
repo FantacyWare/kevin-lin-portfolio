@@ -2,7 +2,7 @@
 
 A complete static portfolio with real pages for Home, Work, Experience, Lab,
 About, and Contact; four detailed case studies; a sources page; and a custom 404.
-The orange edition takes visual inspiration from Good Fella while retaining
+The green edition takes visual inspiration from Good Fella while retaining
 the original résumé-backed engineering content. All layout code, canvas artwork,
 and system illustrations are original.
 
@@ -27,13 +27,12 @@ library, and fonts and photographs are served locally.
   deep-link entry documents. Every entry includes all views, so internal
   navigation switches in memory without another document request.
 - Responsive desktop and mobile navigation, with current-page indicators.
-- A sparse portrait made of about 2,200 independent orange glyph particles.
-  Dark facial planes and fine contours replace the dense photographic fill.
-  A shallow 3D relief adds perspective, slow rotation, and a shared 6.4-second
-  breathing cycle. Pointer movement eases the pose rather than scattering dots.
-  A matching vector fallback is immediately available, including without JavaScript.
-  Motion pauses offscreen, in hidden tabs, with the Motion control, and when
-  reduced motion is requested; resuming preserves the animation clock.
+- The supplied contour artwork, prepared on a transparent background.
+  Its binary-digit marks are retained as 3,221 image fragments with independent
+  depth, a shared 6.4-second breathing cycle, and gently eased pointer parallax.
+  Faint orbital arcs, a soft halo, and 42 drifting sparks surround the figure.
+  The same artwork is visible immediately as the static fallback. Motion pauses
+  offscreen, in hidden tabs, with the Motion control, and for reduced motion.
 - Choreographed initial word reveals, a moving signal strip, floating
   interface illustrations, animated data paths, pointer-reactive project covers,
   and scroll-linked photo depth. The Motion control pauses decorative animation
@@ -48,8 +47,8 @@ library, and fonts and photographs are served locally.
 - Photography for Amazon, Workday, GuideStone, and Rutgers Busch Campus
   (Hill Center), with source credits. Images are requested with the initial
   document and decoded in advance.
-- Twenty-four tests covering lab logic, navigation, particle geometry, sparse
-  sampling, perspective, and coherent breathing, plus build checks
+- Twenty-six tests covering lab logic, navigation, source-mark coverage, depth,
+  coherent breathing, orbital effects, and mobile framing, plus build checks
   for deep links, assets, unique IDs, accessibility references, local module
   imports, and accidental publication of contact details.
 - GitHub Actions verifies on both Linux and Windows with Node 24. A stable
@@ -89,9 +88,10 @@ src/data.mjs                   Profile, project stories, experience, skills, sou
 src/app.mjs                    Tabs, filters, lab interactions, theme and menu
 src/router.mjs                 In-memory navigation, history, focus, scroll state
 src/router-logic.mjs           Pure URL and click-handling rules
-src/portrait.mjs               Particle renderer and animation lifecycle
-src/portrait-model.mjs         Sparse sampling, 3D projection, breathing geometry
-src/portrait-points.mjs        Precomputed portrait point data
+src/portrait.mjs               Artwork load, animation clock, motion lifecycle
+src/contour-scene.mjs          Shared contour renderer, depth, orbital effects
+src/contour-fragments.mjs      Source rectangles and precomputed depth data
+src/portrait-model.mjs         Shared 3D projection and breathing geometry
 src/experience-notes.mjs       Résumé-backed humorous engineering asides
 src/motion.mjs                 Progressive motion, reveal timing, pause preferences
 src/logic.mjs                  Pure simulation functions
@@ -99,12 +99,13 @@ src/assets/styles.css         Responsive layouts and visual styling
 src/assets/                   Local photography, fonts, favicon
 scripts/page-templates.mjs     Page markup and reusable components
 scripts/build.mjs              Renders the source into dist
-scripts/generate-portrait.mjs  Regenerates point data and the vector fallback
+scripts/generate-contour-fragments.mjs  Regenerates contour geometry
+scripts/decode-portrait-png.mjs          Local PNG reader for regeneration
 scripts/check-site.mjs         Checks generated pages and portable entry routes
 scripts/serve.mjs              Local development server
 test/logic.test.mjs            Lab behavior and HTML escaping tests
 test/router.test.mjs           Internal routes, deep links and native link behavior
-test/portrait.test.mjs         Sparse sampling, depth, coherent motion, fallback
+test/portrait.test.mjs         Source coverage, depth, breathing, orbital motion
 .github/workflows/ci.yml       GitHub Actions checks on main and pull requests
 netlify.toml                  Netlify build/publish settings
 .openai/hosting.json           Identity and static-directory binding for Sites
@@ -169,32 +170,26 @@ bundled font licenses are included in credits/.
 
 ## Portrait integration
 
-The supplied portrait is represented by 2,225 individual orange glyphs with
-large dark areas between them. Contour-weighted sampling removes the dense
-photographic fill. src/portrait-points.mjs contains the shallow 3D relief;
-src/portrait-model.mjs supplies perspective, gentle yaw and pitch, coherent
-breathing, and bounded pointer influence. The depth is an artistic relief,
-not a measured 3D scan. No portrait bitmap is drawn by the animation.
+The active hero uses assets/kevin-contour-portrait.png, prepared from Kevin's
+supplied contour artwork with a transparent background. The renderer
+retains its marks as small source-image fragments rather than replacing them
+with generated glyphs or painting facial planes. All fragments share a shallow
+3D relief, slow rotation, coherent breathing, and an eased pointer response.
+The depth is an artistic interpretation, not a measured scan. Orbital sparks
+and thin arcs surround the figure without filling the central face.
 
-profile.portrait points to assets/kevin-particle-portrait.svg, the matching
-static vector fallback. The PNG from the earlier edition is retained only as
-the local source for regeneration. Run node scripts/generate-portrait.mjs
-after changing the sampling algorithm or that source artwork, then commit the
-generated point module and SVG. Ordinary builds need no image-processing tools
-or extra npm packages. The running application never uploads the portrait.
+The same PNG supplies the immediate static fallback and the animated canvas;
+there is no second image request to initialize the effect. The original color
+photograph is not included. Older artwork and generation helpers are retained
+for reference, but are not selected by the active hero.
 
-Rendering pauses offscreen, in a hidden tab, or when Motion or reduced-motion
-preferences disable animation. The animation clock freezes and resumes from
-the same pose. The initial fallback and in-memory navigation keep the same
-sparse visual treatment throughout.
+After changing the contour PNG, run node scripts/generate-contour-fragments.mjs
+and commit the resulting src/contour-fragments.mjs. Ordinary builds need only
+Node's standard library, with no extra runtime dependencies or services.
 
-## Apply the particle portrait update
-
-See UPDATE-PARTICLE-PORTRAIT.txt. The update ZIP contains only changed source
-files; copy its contents into your existing repository on the feature branch.
-If PR #1 is still open, a new commit and push to feat/orange-portfolio updates
-that same PR and Netlify preview. If it has merged, create a new feature branch
-from current main and open a new PR. Keep your existing .git directory.
+Motion freezes its clock while paused or offscreen, respects reduced-motion
+preferences, and resumes without fast-forwarding. In-memory navigation is
+retained. See UPDATE-CONTOUR-HERO.txt for the current copy-and-replace workflow.
 
 ## Apply the first update to the existing GitHub repository
 
@@ -208,3 +203,12 @@ Filesystem entry paths are converted to URL paths through routeForEntry in
 src/router-logic.mjs. Regression tests exercise both win32 and posix paths,
 including the 404 page and nested case-study entries. GitHub Actions additionally
 runs the full suite on native windows-latest and ubuntu-latest runners.
+
+## Green theme update
+
+The active accent is soft green (#68b27b) on charcoal, with a darker green
+(#277441) in light mode. Buttons, links, project illustrations, the favicon,
+and portrait effects share the palette. CSS masking colors the static portrait
+fallback using the current accent, so it is green before JavaScript starts.
+The portrait source artwork, geometry, animation, content, and CI are retained.
+See UPDATE-GREEN-THEME.txt for the changed-file copy workflow.

@@ -1,0 +1,43 @@
+KEVIN LIN PORTFOLIO — GREEN THEME UPDATE
+
+This changed-file ZIP is for the latest contour-portrait portfolio version.
+
+What changed
+
+- Soft green accent: #68b27b on the charcoal theme.
+- Darker green accent: #277441 in light mode.
+- Green buttons, navigation accents, links, project artwork, and favicon.
+- Green portrait, halo, orbital arcs, and sparks. The first-paint static
+  fallback also uses the green theme, with no orange flash before animation.
+- Color-neutral portrait captions and accessibility descriptions.
+
+The supplied portrait image, content, geometry, motion, navigation, package
+files, and GitHub/Netlify pipeline are retained. No new dependency is needed.
+
+How to copy
+
+1. Extract Kevin-Lin-Green-Theme-Update.zip.
+2. Open the inner green-theme-update folder.
+3. Copy everything inside it into your ORIGINAL kevin-lin-portfolio repository
+   on the feature branch. Choose Replace the files in the destination.
+
+   The ZIP contains only changed files. MERGE the src and scripts folders;
+   keep their other contents. Keep the original .git and existing image assets.
+   A patch file is not required.
+
+4. Verify and review:
+
+   npm.cmd run verify
+   npm.cmd run dev
+
+   Open http://localhost:3000. Check green buttons, links, case-study covers,
+   favicon, the portrait and its effects, and both dark/light themes. Press
+   Ctrl+C to stop the local server.
+
+5. Commit and push your feature branch. An existing open PR updates
+   automatically; otherwise create a PR into main. Review GitHub Actions and
+   Netlify's refreshed Deploy Preview before merging.
+
+The local build and 26 tests pass. Theme button/text contrast was checked.
+Live browser QA remains pending; review locally and in Netlify before merging.
+The update is prepared for download and has not been pushed or deployed.
