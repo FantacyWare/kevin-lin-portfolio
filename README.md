@@ -27,10 +27,13 @@ library, and fonts and photographs are served locally.
   deep-link entry documents. Every entry includes all views, so internal
   navigation switches in memory without another document request.
 - Responsive desktop and mobile navigation, with current-page indicators.
-- An original animated orange halftone canvas, including pointer displacement,
-  wave motion, and a formation effect. The hero now uses orange halftone artwork
-  based on Kevin’s supplied portrait photograph. A static portrait is visible
-  immediately and remains available when canvas animation cannot run.
+- A sparse portrait made of about 2,200 independent orange glyph particles.
+  Dark facial planes and fine contours replace the dense photographic fill.
+  A shallow 3D relief adds perspective, slow rotation, and a shared 6.4-second
+  breathing cycle. Pointer movement eases the pose rather than scattering dots.
+  A matching vector fallback is immediately available, including without JavaScript.
+  Motion pauses offscreen, in hidden tabs, with the Motion control, and when
+  reduced motion is requested; resuming preserves the animation clock.
 - Choreographed initial word reveals, a moving signal strip, floating
   interface illustrations, animated data paths, pointer-reactive project covers,
   and scroll-linked photo depth. The Motion control pauses decorative animation
@@ -45,11 +48,13 @@ library, and fonts and photographs are served locally.
 - Photography for Amazon, Workday, GuideStone, and Rutgers Busch Campus
   (Hill Center), with source credits. Images are requested with the initial
   document and decoded in advance.
-- Fourteen tests covering lab logic and navigation rules, plus build checks
+- Twenty-four tests covering lab logic, navigation, particle geometry, sparse
+  sampling, perspective, and coherent breathing, plus build checks
   for deep links, assets, unique IDs, accessibility references, local module
   imports, and accidental publication of contact details.
-- GitHub Actions and Netlify configuration for the same CI/CD workflow practised
-  with Shiplist.
+- GitHub Actions verifies on both Linux and Windows with Node 24. A stable
+  test-and-build gate requires both platforms to succeed. Netlify independently
+  runs the same verification before publishing main.
 
 ## Content and accuracy
 
@@ -84,7 +89,9 @@ src/data.mjs                   Profile, project stories, experience, skills, sou
 src/app.mjs                    Tabs, filters, lab interactions, theme and menu
 src/router.mjs                 In-memory navigation, history, focus, scroll state
 src/router-logic.mjs           Pure URL and click-handling rules
-src/portrait.mjs               Local orange dot portrait renderer
+src/portrait.mjs               Particle renderer and animation lifecycle
+src/portrait-model.mjs         Sparse sampling, 3D projection, breathing geometry
+src/portrait-points.mjs        Precomputed portrait point data
 src/experience-notes.mjs       Résumé-backed humorous engineering asides
 src/motion.mjs                 Progressive motion, reveal timing, pause preferences
 src/logic.mjs                  Pure simulation functions
@@ -92,10 +99,12 @@ src/assets/styles.css         Responsive layouts and visual styling
 src/assets/                   Local photography, fonts, favicon
 scripts/page-templates.mjs     Page markup and reusable components
 scripts/build.mjs              Renders the source into dist
-scripts/check-site.mjs         Checks generated pages and their local targets
+scripts/generate-portrait.mjs  Regenerates point data and the vector fallback
+scripts/check-site.mjs         Checks generated pages and portable entry routes
 scripts/serve.mjs              Local development server
 test/logic.test.mjs            Lab behavior and HTML escaping tests
 test/router.test.mjs           Internal routes, deep links and native link behavior
+test/portrait.test.mjs         Sparse sampling, depth, coherent motion, fallback
 .github/workflows/ci.yml       GitHub Actions checks on main and pull requests
 netlify.toml                  Netlify build/publish settings
 .openai/hosting.json           Identity and static-directory binding for Sites
@@ -160,16 +169,42 @@ bundled font licenses are included in credits/.
 
 ## Portrait integration
 
-The supplied photograph has been restyled into local transparent orange dot
-artwork at src/assets/kevin-orange-dots.png. The original color photograph is
-not shipped in the application. profile.portrait points to the asset and
-profile.portraitStyle selects the dots renderer. It preserves the fine artwork
-while applying subtle strip-wave and pointer displacement. Motion pauses when
-offscreen, hidden, or reduced motion is selected. The running application never
-uploads the portrait to an external processing service.
+The supplied portrait is represented by 2,225 individual orange glyphs with
+large dark areas between them. Contour-weighted sampling removes the dense
+photographic fill. src/portrait-points.mjs contains the shallow 3D relief;
+src/portrait-model.mjs supplies perspective, gentle yaw and pitch, coherent
+breathing, and bounded pointer influence. The depth is an artistic relief,
+not a measured 3D scan. No portrait bitmap is drawn by the animation.
+
+profile.portrait points to assets/kevin-particle-portrait.svg, the matching
+static vector fallback. The PNG from the earlier edition is retained only as
+the local source for regeneration. Run node scripts/generate-portrait.mjs
+after changing the sampling algorithm or that source artwork, then commit the
+generated point module and SVG. Ordinary builds need no image-processing tools
+or extra npm packages. The running application never uploads the portrait.
+
+Rendering pauses offscreen, in a hidden tab, or when Motion or reduced-motion
+preferences disable animation. The animation clock freezes and resumes from
+the same pose. The initial fallback and in-memory navigation keep the same
+sparse visual treatment throughout.
+
+## Apply the particle portrait update
+
+See UPDATE-PARTICLE-PORTRAIT.txt. The update ZIP contains only changed source
+files; copy its contents into your existing repository on the feature branch.
+If PR #1 is still open, a new commit and push to feat/orange-portfolio updates
+that same PR and Netlify preview. If it has merged, create a new feature branch
+from current main and open a new PR. Keep your existing .git directory.
 
 ## Apply the first update to the existing GitHub repository
 
 See UPDATE-ORANGE-THEME.txt for the patch-based feature-branch workflow.
 Keep your existing .git directory and origin. No changes are pushed to your
 GitHub repository or live Netlify site by opening this source bundle.
+
+## Windows path regression
+
+Filesystem entry paths are converted to URL paths through routeForEntry in
+src/router-logic.mjs. Regression tests exercise both win32 and posix paths,
+including the 404 page and nested case-study entries. GitHub Actions additionally
+runs the full suite on native windows-latest and ubuntu-latest runners.

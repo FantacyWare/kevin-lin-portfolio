@@ -3,9 +3,9 @@ export const profile = {
   role: 'Senior Software Engineer',
   linkedin: 'https://www.linkedin.com/in/hongjielin',
   github: 'https://github.com/FantacyWare',
-  // Orange halftone artwork made from Kevin's supplied portrait photograph.
-  portrait: '/assets/kevin-orange-dots.png',
-  portraitStyle: 'dots',
+  // Sparse point geometry and a matching SVG, derived from the supplied portrait.
+  portrait: '/assets/kevin-particle-portrait.svg',
+  portraitStyle: 'particles',
   summary: 'I’m a senior software engineer building applied AI, backend services, and cloud infrastructure for complex, real-world systems.',
 };
 

@@ -1,0 +1,103 @@
+KEVIN LIN PORTFOLIO — SPARSE BREATHING PORTRAIT
+
+What changed
+
+The hero is now drawn as 2,225 separate orange glyph particles. Broad facial
+planes stay dark; contours and selected details suggest the figure. It no
+longer paints and warps the dense portrait bitmap. Small glyphs remain one
+orange color rather than reproducing yellow photographic highlights.
+
+Each point has a depth coordinate. Perspective, slow yaw/pitch, and a shared
+6.4-second breathing cycle give the shallow relief subtle movement. Nearby
+points move together. Pointer influence eases gently into the pose. The depth
+is an artistic interpretation of the supplied portrait, not a measured scan.
+
+A matching sparse SVG is shown immediately and remains available without
+JavaScript or canvas. Motion respects reduced-motion preferences and the site
+Motion control, pauses offscreen/in hidden tabs, and resumes its existing clock.
+Existing professional content, routes, instant navigation, and CI stay in place.
+
+Validation
+
+24 tests, the build, and generated-site checks passed in the Cloud Linux
+environment. Tests cover sparse sampling, depth/parallax, coherent breathing,
+bounded pointer influence, geometry at mobile/desktop sizes, vector fallback,
+navigation, Windows/Linux path handling, and the existing engineering labs.
+
+The included motion preview is rendered from the same point geometry and
+projection functions as the application. It is an artwork preview, not a
+browser recording. Live browser QA remains pending because the Cloud preview
+relay was unavailable. Review the actual local site and Netlify preview before
+merging. Native Windows/Linux GitHub jobs run after you push the update.
+
+Apply inside the ORIGINAL repository on your Windows computer
+
+Use C:\Users\nomad\Desktop\kevin-lin-portfolio in VS Code.
+The update ZIP has a particle-update folder containing only changed files.
+Open that inner folder. Its src, scripts, and test folders contain partial
+updates: MERGE their contents into the original project. Do not delete the
+existing folders. Copy root documentation too. Choose Replace for matching
+files. Keep the original .git, font licenses, GitHub remote, and Netlify setup.
+There is no .git, .openai, dist, or node_modules in the update ZIP.
+
+1. Before copying, check your current state:
+
+   git status
+
+   Save any unrelated uncommitted work before proceeding.
+
+2. Choose the branch path that matches PR #1:
+
+   IF PR #1 IS STILL OPEN:
+   git switch feat/orange-portfolio
+   git pull --ff-only
+
+   IF PR #1 HAS ALREADY MERGED:
+   git switch main
+   git pull --ff-only
+   git switch -c feat/breathing-particle-portrait
+
+3. Copy the update ZIP contents into the original repository as described above.
+   This is a source-file update. A patch file is not required.
+
+4. Verify and view:
+
+   npm.cmd ci
+   npm.cmd run verify
+   npm.cmd run dev
+
+   Open http://localhost:3000. Check the portrait for several seconds without
+   moving the mouse, then gently move the pointer across it. Check Motion pause,
+   light/dark themes, mobile layout, navigation away from Home and back, and the
+   browser back button. Press Ctrl+C to stop the local server.
+
+5. Commit and push:
+
+   git add .
+   git --no-pager diff --staged --stat
+   git commit -m "Replace dense portrait with sparse breathing particles"
+   git push
+
+   For the new branch after an already merged PR, the first push is:
+   git push -u origin feat/breathing-particle-portrait
+
+6. If PR #1 is still open, it updates automatically after the push. Otherwise
+   create a new PR from feat/breathing-particle-portrait into main. Wait for
+   Verify (ubuntu-latest), Verify (windows-latest), and test-and-build to pass.
+   Open Netlify's refreshed Deploy Preview and inspect the real result.
+
+7. Merge after checks and review. Netlify verifies and publishes main. Confirm
+   the production deployment, then synchronize your original local folder:
+
+   git switch main
+   git pull --ff-only
+
+The existing GitHub-connected pipeline handles deployment. Downloading these
+files does not change GitHub or the live site. Your Git history retains the
+previous committed design.
+
+Full source ZIP
+
+The full source ZIP is optional for a separate review copy. For your existing
+repository, use the smaller UPDATE ZIP above. The full ZIP includes the existing
+Windows checker fix and Linux/Windows workflow as well as this particle update.

@@ -405,7 +405,7 @@ input[type=range]{accent-color:var(--accent)}
 .round-link>span:last-child{font-size:.875rem;text-transform:none}
 @media(max-width:600px){.round-link{width:86px;height:90px;padding:8px;text-align:center}.header-inner{gap:8px}.contact-button{padding-left:10px}.contact-button>.plus{min-width:30px}.header-actions{gap:5px}.lab-notice p,.lab-panel-heading p,.field-note>p,.opensource-grid article>p,.connect-card>span:not(.connection-label){font-size:1rem}}
 @media(max-width:390px){.brand-mark{display:none}.brand{font-size:1.15rem}.contact-button{font-size:.875rem}.header-actions{gap:4px}.hero-main{min-height:680px}}
-.portrait-static{position:absolute;inset:1%;width:98%;height:98%;object-fit:contain;pointer-events:none;filter:none;transform:none}
+.portrait-static{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:none;transform:none}
 .hero-visual.has-portrait #hero-portrait{position:relative;z-index:1;opacity:0}
 .hero-visual.has-portrait.portrait-ready #hero-portrait{opacity:1}
 .hero-visual.portrait-ready .portrait-static{visibility:hidden}
